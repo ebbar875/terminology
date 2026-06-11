@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terminology - Flashcard Study Tool</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Navigation Header -->
+        <header class="navbar">
+            <div class="navbar-content">
+                <h1 class="app-title">📚 Terminology</h1>
+                <nav class="nav-links">
+                    <button class="nav-btn active" data-section="dashboard">Dashboard</button>
+                    <button class="nav-btn" data-section="sets">Sets</button>
+                    <button class="nav-btn" data-section="study">Study</button>
+                    <button class="nav-btn" data-section="test">Test</button>
+                </nav>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="section active">
+                <div class="dashboard-container">
+                    <h2>Welcome to Terminology</h2>
+                    <p class="subtitle">Your personalized flashcard study companion</p>
+                    
+                    <div class="dashboard-grid">
+                        <div class="dashboard-card">
+                            <h3>📝 Create Flashcards</h3>
+                            <p>Build your own custom flashcard sets tailored to your learning needs.</p>
+                            <button class="btn btn-primary" onclick="goToSection('sets')">Get Started</button>
+                        </div>
+                        <div class="dashboard-card">
+                            <h3>🎯 Study Mode</h3>
+                            <p>Practice your flashcards with customizable flip options and shuffle features.</p>
+                            <button class="btn btn-primary" onclick="goToSection('study')">Study Now</button>
+                        </div>
+                        <div class="dashboard-card">
+                            <h3>✅ Test Yourself</h3>
+                            <p>Challenge yourself with personalized tests and track your accuracy.</p>
+                            <button class="btn btn-primary" onclick="goToSection('test')">Take Test</button>
+                        </div>
+                        <div class="dashboard-card">
+                            <h3>⭐ Focus Practice</h3>
+                            <p>Study only your starred cards that need extra practice.</p>
+                            <button class="btn btn-primary" onclick="studyStarredOnly()">Practice Stars</button>
+                        </div>
+                    </div>
+
+                    <div class="stats-section">
+                        <h3>Your Statistics</h3>
+                        <div class="stats-grid">
+                            <div class="stat-box">
+                                <div class="stat-number" id="totalSets">0</div>
+                                <div class="stat-label">Flashcard Sets</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-number" id="totalCards">0</div>
+                                <div class="stat-label">Total Cards</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-number" id="starredCards">0</div>
+                                <div class="stat-label">Starred Cards</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-number" id="testsCompleted">0</div>
+                                <div class="stat-label">Tests Completed</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sets Management Section -->
+            <section id="sets" class="section">
+                <div class="sets-container">
+                    <div class="section-header">
+                        <h2>Flashcard Sets</h2>
+                        <button class="btn btn-primary" onclick="showCreateSetModal()">+ New Set</button>
+                    </div>
+
+                    <div id="setsList" class="sets-grid">
+                        <!-- Sets will be populated here -->
+                    </div>
+                </div>
+
+                <!-- Create/Edit Set Modal -->
+                <div id="setModal" class="modal hidden">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3 id="setModalTitle">Create New Set</h3>
+                            <button class="modal-close" onclick="closeSetModal()">&times;</button>
+                        </div>
+                        <div class="modal-body">
+                            <input type="hidden" id="setId">
+                            <div class="form-group">
+                                <label>Set Name</label>
+                                <input type="text" id="setName" class="form-input" placeholder="e.g., Biology Chapter 5">
+                            </div>
+                            <div class="form-group">
+                                <label>Description (Optional)</label>
+                                <textarea id="setDescription" class="form-input" placeholder="Add notes about this set..." rows="3"></textarea>
+                            </div>
+                            <div id="cardsContainer" class="cards-container">
+                                <!-- Cards will be added here -->
+                            </div>
+                            <button class="btn btn-secondary" onclick="addCardToSet()">+ Add Card</button>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-outline" onclick="closeSetModal()">Cancel</button>
+                            <button class="btn btn-primary" onclick="saveSet()">Save Set</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Study Section -->
+            <section id="study" class="section">
+                <div class="study-container">
+                    <div class="study-sidebar">
+                        <h3>Study Settings</h3>
+                        
+                        <div class="settings-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="shuffleCards" onchange="updateStudyCards()">
+                                <span>Shuffle Cards</span>
+                            </label>
+                        </div>
+
+                        <div class="settings-group">
+                            <label>Start With:</label>
+                            <div class="radio-group">
+                                <label class="radio-label">
+                                    <input type="radio" name="startWith" value="term" checked onchange="updateStudyCards()">
+                                    <span>Term</span>
+                                </label>
+                                <label class="radio-label">
+                                    <input type="radio" name="startWith" value="definition" onchange="updateStudyCards()">
+                                    <span>Definition</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="settings-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="starredOnly" onchange="updateStudyCards()">
+                                <span>Starred Only</span>
+                            </label>
+                        </div>
+
+                        <div class="settings-group">
+                            <label>Select Sets:</label>
+                            <div id="setSelectList" class="set-select-list">
+                                <!-- Sets will be populated here -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="study-main">
+                        <div id="studyContent">
+                            <div class="no-cards">
+                                <p>Select a flashcard set to begin studying</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Study Flashcard -->
+                <div id="flashcardContainer" class="flashcard-container hidden">
+                    <div class="flashcard-header">
+                        <div class="progress-info">
+                            <span id="cardCount">1/10</span>
+                            <div class="progress-bar">
+                                <div id="progressFill" class="progress-fill"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="flashcard" class="flashcard" onclick="flipCard()">
+                        <div class="flashcard-inner">
+                            <div class="flashcard-front">
+                                <div class="card-label" id="cardLabel">Term</div>
+                                <div class="card-content" id="cardContent">Load a set to begin</div>
+                            </div>
+                            <div class="flashcard-back">
+                                <div class="card-label">Definition</div>
+                                <div class="card-content" id="cardDefinition">Click to see answer</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flashcard-actions">
+                        <button class="btn btn-outline" onclick="previousCard()">← Previous</button>
+                        <button class="btn btn-icon" id="starBtn" onclick="toggleStar()">☆ Star</button>
+                        <button class="btn btn-outline" onclick="nextCard()">Next →</button>
+                    </div>
+
+                    <div class="flashcard-nav">
+                        <button class="btn btn-secondary" onclick="exitStudy()">Exit Study</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Test Section -->
+            <section id="test" class="section">
+                <div class="test-container">
+                    <div id="testSetup">
+                        <h2>Test Settings</h2>
+                        
+                        <div class="test-settings">
+                            <div class="form-group">
+                                <label>Number of Questions:</label>
+                                <input type="number" id="testCount" class="form-input" value="10" min="1" max="100">
+                            </div>
+
+                            <div class="form-group">
+                                <label>Question Type:</label>
+                                <div class="radio-group">
+                                    <label class="radio-label">
+                                        <input type="radio" name="testType" value="multiple" checked>
+                                        <span>Multiple Choice</span>
+                                    </label>
+                                    <label class="radio-label">
+                                        <input type="radio" name="testType" value="fillblank">
+                                        <span>Fill in the Blank</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="testStarredOnly">
+                                    <span>Starred Cards Only</span>
+                                </label>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Select Sets:</label>
+                                <div id="testSetSelectList" class="set-select-list">
+                                    <!-- Sets will be populated here -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <button class="btn btn-primary btn-large" onclick="startTest()">Start Test</button>
+                    </div>
+
+                    <div id="testContent" class="hidden">
+                        <!-- Test questions will be displayed here -->
+                    </div>
+
+                    <div id="testResults" class="hidden">
+                        <div class="results-container">
+                            <h2>Test Results</h2>
+                            <div id="accuracyDisplay" class="accuracy-display">
+                                <div class="accuracy-score" id="accuracyScore">0%</div>
+                                <div class="accuracy-details" id="accuracyDetails">0/0 Correct</div>
+                            </div>
+                            <div id="resultsMessage" class="results-message"></div>
+                            <div id="resultsFireworks" class="fireworks-container"></div>
+                            <button class="btn btn-primary btn-large" onclick="resetTest()">Take Another Test</button>
+                            <button class="btn btn-outline btn-large" onclick="goToSection('study')">Study More</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Fireworks Canvas -->
+    <canvas id="fireworksCanvas"></canvas>
+
+    <script src="app.js"></script>
+</body>
+</html>
